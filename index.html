@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sweet Treats, Saving Paws — Cake Raffle Ticket Generator</title>
+  <meta name="description" content="Generate, preview and print numbered raffle tickets for Sweet Treats, Saving Paws: A Cake Raffle for a Cause by BulSU Bound-Tails.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23dceffb'/%3E%3Cg fill='%233a7fae'%3E%3Cellipse cx='6.4' cy='10' rx='2' ry='2.6' transform='rotate(-20 6.4 10)'/%3E%3Cellipse cx='10' cy='6.8' rx='2' ry='2.6'/%3E%3Cellipse cx='14' cy='6.8' rx='2' ry='2.6'/%3E%3Cellipse cx='17.6' cy='10' rx='2' ry='2.6' transform='rotate(20 17.6 10)'/%3E%3Cpath d='M12 11.4c3 0 5.4 2.1 5.4 4.4 0 1.8-1.4 2.9-3.2 2.4-1.5-.4-2.9-.4-4.4 0-1.8.5-3.2-.6-3.2-2.4 0-2.3 2.4-4.4 5.4-4.4z'/%3E%3C/g%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/fonts.css">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <!-- UI icon sprite (not used inside printable tickets) -->
+  <svg class="sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-paw" viewBox="0 0 24 24">
+      <g fill="currentColor">
+        <ellipse cx="6.3" cy="10" rx="2" ry="2.6" transform="rotate(-20 6.3 10)"/>
+        <ellipse cx="10" cy="6.7" rx="2" ry="2.7"/>
+        <ellipse cx="14" cy="6.7" rx="2" ry="2.7"/>
+        <ellipse cx="17.7" cy="10" rx="2" ry="2.6" transform="rotate(20 17.7 10)"/>
+        <path d="M12 11.3c3 0 5.5 2.2 5.5 4.5 0 1.8-1.5 2.9-3.3 2.4-1.5-.4-2.9-.4-4.4 0-1.8.5-3.3-.6-3.3-2.4 0-2.3 2.5-4.5 5.5-4.5z"/>
+      </g>
+    </symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3.2" y="5.2" width="17.6" height="15.6" rx="3.2"/>
+        <path d="M3.2 10.4h17.6M8 3.2v4M16 3.2v4"/>
+      </g>
+      <circle cx="8.1" cy="14.6" r="1.15" fill="currentColor"/>
+      <circle cx="12" cy="14.6" r="1.15" fill="currentColor"/>
+      <circle cx="15.9" cy="14.6" r="1.15" fill="currentColor"/>
+    </symbol>
+    <symbol id="i-download" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 3.4v11.2M12 14.6 7.8 10.4M12 14.6l4.2-4.2M4 17.2v1.6a2.2 2.2 0 0 0 2.2 2.2h11.6a2.2 2.2 0 0 0 2.2-2.2v-1.6"/>
+      </g>
+    </symbol>
+    <symbol id="i-print" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M7 8.6V4h10v4.6"/>
+        <path d="M7 17.2H5.1A2.1 2.1 0 0 1 3 15.1v-4.3a2.1 2.1 0 0 1 2.1-2.1h13.8A2.1 2.1 0 0 1 21 10.8v4.3a2.1 2.1 0 0 1-2.1 2.1H17"/>
+        <rect x="7" y="13.6" width="10" height="6.4" rx="1.3"/>
+        <path d="M17.5 11.3h.01"/>
+      </g>
+    </symbol>
+    <symbol id="i-sparkle" viewBox="0 0 24 24">
+      <path fill="currentColor" d="M12 1.8c.72 5.4 4.2 8.88 9.6 9.6-5.4.72-8.88 4.2-9.6 9.6-.72-5.4-4.2-8.88-9.6-9.6 5.4-.72 8.88-4.2 9.6-9.6z"/>
+    </symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24">
+      <path fill="currentColor" d="M12 20.4S4.5 15.8 4.5 10.5A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.9c0 5.3-7.5 9.9-7.5 9.9z"/>
+    </symbol>
+    <symbol id="i-ticket" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 8.4V5.6h18v2.8a3.6 3.6 0 0 0 0 7.2v2.8H3v-2.8a3.6 3.6 0 0 0 0-7.2z"/>
+        <path d="M14.4 5.8v12.4" stroke-dasharray="2 2.4"/>
+      </g>
+    </symbol>
+    <symbol id="i-pages" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="7.2" y="3" width="12.2" height="15.4" rx="2.2"/>
+        <path d="M4.6 6.6A1.6 1.6 0 0 0 3 8.2v10.2A2.6 2.6 0 0 0 5.6 21h9.6"/>
+      </g>
+    </symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
+        <rect x="3.2" y="3.2" width="7.4" height="7.4" rx="1.8"/>
+        <rect x="13.4" y="3.2" width="7.4" height="7.4" rx="1.8"/>
+        <rect x="3.2" y="13.4" width="7.4" height="7.4" rx="1.8"/>
+        <rect x="13.4" y="13.4" width="7.4" height="7.4" rx="1.8"/>
+      </g>
+    </symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3.6 12a8.4 8.4 0 1 0 2.5-6"/>
+        <path d="M3.4 3.8v5.1h5.1"/>
+      </g>
+    </symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24">
+      <path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="m9 5 7 7-7 7"/>
+    </symbol>
+    <symbol id="i-check" viewBox="0 0 24 24">
+      <path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.6 4.9 4.9L19.6 6.8"/>
+    </symbol>
+    <symbol id="i-close" viewBox="0 0 24 24">
+      <path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="m6 6 12 12M18 6 6 18"/>
+    </symbol>
+    <symbol id="cloud-shape" viewBox="0 0 220 90">
+      <g fill="currentColor">
+        <ellipse cx="60" cy="70" rx="58" ry="20"/>
+        <circle cx="62" cy="46" r="28"/>
+        <circle cx="103" cy="35" r="35"/>
+        <circle cx="145" cy="53" r="26"/>
+      </g>
+    </symbol>
+  </svg>
+
+  <div class="site-shell" id="siteShell">
+
+    <!-- ░░ HEADER ░░ -->
+    <header class="site-header">
+      <div class="site-header__sky" aria-hidden="true">
+        <svg class="sky-cloud sky-cloud--left" viewBox="0 0 220 120" role="presentation">
+          <g fill="#ffffff">
+            <ellipse cx="60" cy="90" rx="60" ry="30"/>
+            <circle cx="58" cy="62" r="34"/>
+            <circle cx="98" cy="52" r="40"/>
+            <circle cx="140" cy="70" r="30"/>
+            <ellipse cx="126" cy="92" rx="58" ry="26"/>
+          </g>
+        </svg>
+        <svg class="sky-cloud sky-cloud--right" viewBox="0 0 220 120" role="presentation">
+          <g fill="#ffffff">
+            <ellipse cx="60" cy="90" rx="60" ry="30"/>
+            <circle cx="66" cy="60" r="32"/>
+            <circle cx="104" cy="48" r="42"/>
+            <circle cx="146" cy="70" r="30"/>
+            <ellipse cx="130" cy="92" rx="58" ry="26"/>
+          </g>
+        </svg>
+        <svg class="sky-cloud sky-cloud--far" viewBox="0 0 220 120" role="presentation">
+          <g fill="#ffffff">
+            <ellipse cx="60" cy="90" rx="60" ry="30"/>
+            <circle cx="70" cy="62" r="30"/>
+            <circle cx="108" cy="52" r="36"/>
+            <circle cx="142" cy="72" r="26"/>
+          </g>
+        </svg>
+      </div>
+
+      <div class="wrap site-header__inner">
+        <div class="brand">
+          <span class="brand__sticker">
+            <img data-logo src="assets/logo-bbt-small.jpg" alt="BulSU Bound-Tails official logo">
+          </span>
+          <div class="brand__words">
+            <span class="brand__eyebrow">
+              <svg class="icon icon--14" aria-hidden="true"><use href="#i-paw"></use></svg>
+              <span data-raffle-org>BulSU Bound-Tails</span>
+            </span>
+            <h1 class="brand__title" data-raffle-event>Sweet Treats, Saving Paws</h1>
+            <p class="brand__sub">Cake Raffle Ticket Generator</p>
+          </div>
+        </div>
+
+        <div class="date-card">
+          <span class="date-card__pin" aria-hidden="true">
+            <svg viewBox="0 0 24 24" class="icon"><use href="#i-heart"></use></svg>
+          </span>
+          <span class="date-card__label">
+            <svg class="icon icon--14" aria-hidden="true"><use href="#i-calendar"></use></svg>
+            Raffle period
+          </span>
+          <span class="date-card__date" data-raffle-period>November 23–26, 2026</span>
+          <span class="date-card__note" data-raffle-tagline>A Cake Raffle for a Cause</span>
+        </div>
+      </div>
+
+      <svg class="header-edge" viewBox="0 0 1440 78" preserveAspectRatio="none" aria-hidden="true">
+        <path fill="#fffdf6" d="M0 78V46q30-38 60 0 30-38 60 0 30-38 60 0 30-38 60 0 30-38 60 0 30-38 60 0 30-38 60 0 30-38 60 0 30-38 60 0 30-38 60 0 30-38 60 0 30-38 60 0 30-38 60 0 30-38 60 0 30-38 60 0 30-38 60 0 30-38 60 0 30-38 60 0 30-38 60 0 30-38 60 0 30-38 60 0 30-38 60 0 30-38 60 0 30-38 60 0 30-38 60 0 30-38 60 0 30-38 60 0 30-38 60 0 30-38 60 0V78Z"/>
+      </svg>
+    </header>
+
+    <!-- ░░ NOTICE STRIP ░░ -->
+    <div class="notice-bar">
+      <div class="wrap notice-bar__inner">
+        <span><svg class="icon icon--12" aria-hidden="true"><use href="#i-sparkle"></use></svg> <span data-raffle-tagline>A Cake Raffle for a Cause</span></span>
+        <span class="notice-bar__dot" aria-hidden="true"></span>
+        <span>All proceeds go to our furry friends</span>
+        <span class="notice-bar__dot" aria-hidden="true"></span>
+        <span>Bulacan State University</span>
+      </div>
+    </div>
+
+    <!-- ░░ MAIN ░░ -->
+    <main class="wrap main" id="top">
+
+      <!-- Generator -->
+      <section class="panel gen-panel" aria-labelledby="genTitle">
+        <div class="gen-panel__deco" aria-hidden="true">
+          <svg viewBox="0 0 120 120" class="gen-panel__cake">
+            <g fill="none" stroke="#5f9ec8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 102h76" />
+              <path d="M27 79h66v20a3 3 0 0 1-3 3H30a3 3 0 0 1-3-3z" fill="#fff6df"/>
+              <path d="M27 79c5 0 5-6 10-6s5 6 10 6 5-6 10-6 5 6 10 6 5-6 10-6 5 6 10 6 5-6 10-6" fill="#fdfbf3"/>
+              <path d="M37 92c3-3 6-3 9 0s6 3 9 0 6-3 9 0 6 3 9 0" stroke-width="2.4"/>
+              <path d="M37 79V58a3 3 0 0 1 3-3h40a3 3 0 0 1 3 3v21" fill="#fff6df"/>
+              <path d="M37 62c5 0 5-6 10-6s5 6 10 6 5-6 10-6 5 6 10 6 5-6 10-6" fill="#fdfbf3"/>
+              <path d="M60 55V44" stroke-width="2.6"/>
+              <circle cx="60" cy="40" r="6" fill="#ffd873"/>
+              <path d="M60 34q4-5 8-2" stroke-width="2.4"/>
+              <circle cx="47" cy="70" r="2.4" fill="#7fb6dd" stroke="none"/>
+              <circle cx="73" cy="70" r="2.4" fill="#7fb6dd" stroke="none"/>
+              <circle cx="60" cy="90" r="2.4" fill="#7fb6dd" stroke="none"/>
+            </g>
+          </svg>
+          <svg viewBox="0 0 24 24" class="gen-panel__sparkle gen-panel__sparkle--1"><use href="#i-sparkle"></use></svg>
+          <svg viewBox="0 0 24 24" class="gen-panel__sparkle gen-panel__sparkle--2"><use href="#i-sparkle"></use></svg>
+        </div>
+
+        <div class="gen-panel__form">
+          <div class="section-heading">
+            <span class="step-pill">Step 1</span>
+            <h2 id="genTitle">Build your ticket batch</h2>
+            <p>Every ticket gets its own number — no duplicates, ever.</p>
+          </div>
+
+          <form id="genForm" novalidate>
+            <div class="form-grid">
+              <div class="field">
+                <label for="qty">Number of tickets</label>
+                <div class="input-wrap">
+                  <input id="qty" name="qty" type="number" inputmode="numeric" min="1" max="2000" step="1" value="100" aria-describedby="qtyHint">
+                  <span class="input-suffix">tickets</span>
+                </div>
+                <p class="hint" id="qtyHint">Up to 2,000 tickets at a time.</p>
+              </div>
+
+              <div class="field">
+                <label for="start">Starting ticket number</label>
+                <div class="input-wrap">
+                  <span class="input-prefix">No.</span>
+                  <input id="start" name="start" type="text" inputmode="numeric" maxlength="6" value="001" autocomplete="off" spellcheck="false" aria-describedby="startHint">
+                </div>
+                <p class="hint" id="startHint">Leading zeros are kept, just like real tickets.</p>
+              </div>
+            </div>
+
+            <fieldset class="page-choice">
+              <legend>Tickets per A4 page</legend>
+              <div class="page-choice__options">
+                <label class="page-chip">
+                  <input type="radio" name="perPage" value="3" checked aria-label="3 tickets per A4 page">
+                  <span>3</span>
+                </label>
+                <label class="page-chip">
+                  <input type="radio" name="perPage" value="4" aria-label="4 tickets per A4 page">
+                  <span>4</span>
+                </label>
+                <label class="page-chip">
+                  <input type="radio" name="perPage" value="6" aria-label="6 tickets per A4 page">
+                  <span>6</span>
+                </label>
+                <label class="page-chip">
+                  <input type="radio" name="perPage" value="8" aria-label="8 tickets per A4 page">
+                  <span>8</span>
+                </label>
+                <label class="page-chip">
+                  <input type="radio" name="perPage" value="10" aria-label="10 tickets per A4 page">
+                  <span>10</span>
+                </label>
+                <div class="page-custom">
+                  <label for="perPageCustom">Custom</label>
+                  <input id="perPageCustom" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="1–24" autocomplete="off" spellcheck="false" aria-label="Custom number of tickets per A4 page, 1 to 24" aria-describedby="perPageHint">
+                  <span>/ page</span>
+                </div>
+              </div>
+              <p class="hint" id="perPageHint">3 per page gives the largest tickets — higher counts fit more on each sheet (custom 1–24).</p>
+            </fieldset>
+
+            <p class="form-error" id="formError" role="alert" hidden></p>
+
+            <div class="gen-actions">
+              <button type="submit" class="btn btn--primary" id="generateBtn">
+                <svg class="icon" aria-hidden="true"><use href="#i-ticket"></use></svg>
+                Generate Tickets
+              </button>
+              <button type="button" class="btn btn--ghost" id="resetBtn">
+                <svg class="icon" aria-hidden="true"><use href="#i-reset"></use></svg>
+                Reset
+              </button>
+            </div>
+
+            <ul class="trust-row">
+              <li><svg class="icon icon--14" aria-hidden="true"><use href="#i-check"></use></svg> <span id="perPageTrust">3 tickets per A4 page</span></li>
+              <li><svg class="icon icon--14" aria-hidden="true"><use href="#i-check"></use></svg> Unique sequential numbers</li>
+              <li><svg class="icon icon--14" aria-hidden="true"><use href="#i-check"></use></svg> Print-ready PDF</li>
+            </ul>
+          </form>
+        </div>
+
+        <div class="gen-panel__preview">
+          <div class="live-head">
+            <span class="live-head__tag"><span class="live-dot" aria-hidden="true"></span> Live preview</span>
+            <span class="live-head__note" id="liveNote">Ticket No. 001</span>
+          </div>
+          <div class="live-preview" id="livePreview" aria-label="Live preview of the raffle ticket"></div>
+          <p class="live-caption" id="liveBatch">100 tickets &middot; 001 → 100 &middot; 34 A4 pages</p>
+        </div>
+      </section>
+
+      <!-- How it works -->
+      <section class="how-strip" aria-label="How the ticket generator works">
+        <div class="how-step">
+          <span class="how-step__icon"><svg class="icon" aria-hidden="true"><use href="#i-ticket"></use></svg></span>
+          <div><strong>Pick your numbers</strong><span>Choose a quantity and where the numbering starts.</span></div>
+        </div>
+        <div class="how-step">
+          <span class="how-step__icon"><svg class="icon" aria-hidden="true"><use href="#i-grid"></use></svg></span>
+          <div><strong>Peek at the batch</strong><span>Flip through the preview before anything is printed.</span></div>
+        </div>
+        <div class="how-step">
+          <span class="how-step__icon"><svg class="icon" aria-hidden="true"><use href="#i-print"></use></svg></span>
+          <div><strong>Print &amp; sell</strong><span>Every ticket is on the PDF, neatly laid out on A4.</span></div>
+        </div>
+      </section>
+
+      <!-- Output -->
+      <section class="output" id="output" aria-labelledby="outputTitle" hidden>
+        <div class="output__head">
+          <div class="output__intro">
+            <span class="step-pill step-pill--yellow">Step 2</span>
+            <h2 id="outputTitle">Your tickets are ready</h2>
+            <p class="output__summary" id="outputSummary"></p>
+          </div>
+          <div class="output__actions">
+            <button type="button" class="btn btn--primary" id="pdfBtn">
+              <svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg>
+              Download PDF
+            </button>
+            <button type="button" class="btn btn--secondary" id="printBtn">
+              <svg class="icon" aria-hidden="true"><use href="#i-print"></use></svg>
+              Print Tickets
+            </button>
+            <button type="button" class="btn btn--quiet" id="resetBtn2" aria-label="Clear current batch">
+              <svg class="icon" aria-hidden="true"><use href="#i-reset"></use></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="stat-row" aria-live="polite">
+          <div class="stat">
+            <span class="stat__icon"><svg class="icon" aria-hidden="true"><use href="#i-ticket"></use></svg></span>
+            <span class="stat__value" id="statTotal">100</span>
+            <span class="stat__label">Tickets generated</span>
+          </div>
+          <div class="stat">
+            <span class="stat__icon"><svg class="icon" aria-hidden="true"><use href="#i-sparkle"></use></svg></span>
+            <span class="stat__value" id="statRange">001–100</span>
+            <span class="stat__label">Ticket numbers</span>
+          </div>
+          <div class="stat">
+            <span class="stat__icon"><svg class="icon" aria-hidden="true"><use href="#i-pages"></use></svg></span>
+            <span class="stat__value" id="statPages">34</span>
+            <span class="stat__label">A4 pages</span>
+          </div>
+          <div class="stat">
+            <span class="stat__icon"><svg class="icon" aria-hidden="true"><use href="#i-grid"></use></svg></span>
+            <span class="stat__value" id="statPerPage">3</span>
+            <span class="stat__label">Tickets per page</span>
+          </div>
+        </div>
+
+        <div class="preview-panel">
+          <div class="preview-bar">
+            <div class="preview-bar__title">
+              <h3>Ticket preview</h3>
+              <span class="preview-range" id="previewRange">Showing 1–12 of 100</span>
+            </div>
+            <div class="pager" role="group" aria-label="Preview pages">
+              <button type="button" class="pager__btn" id="prevPage" aria-label="Previous tickets">
+                <svg class="icon" aria-hidden="true"><use href="#i-chevron"></use></svg>
+              </button>
+              <span class="pager__label" id="pagerLabel">1 / 9</span>
+              <button type="button" class="pager__btn" id="nextPage" aria-label="Next tickets">
+                <svg class="icon" aria-hidden="true"><use href="#i-chevron"></use></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="ticket-grid" id="ticketGrid"></div>
+
+          <p class="preview-foot">
+            <svg class="icon icon--14" aria-hidden="true"><use href="#i-heart"></use></svg>
+            Preview shows 12 tickets at a time — the PDF and printout include every single ticket.
+          </p>
+        </div>
+      </section>
+
+      <!-- Thank-you note -->
+      <section class="sweet-note">
+        <svg class="sweet-note__sparkle" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-sparkle"></use></svg>
+        <p class="sweet-note__script">Thank you for supporting our furry friends!</p>
+        <p>Every ticket sold helps fill a bowl, warm a paw, and sweeten a rescue story.</p>
+        <div class="sweet-note__paws" aria-hidden="true">
+          <svg viewBox="0 0 24 24" class="icon"><use href="#i-paw"></use></svg>
+          <svg viewBox="0 0 24 24" class="icon"><use href="#i-heart"></use></svg>
+          <svg viewBox="0 0 24 24" class="icon"><use href="#i-paw"></use></svg>
+        </div>
+      </section>
+    </main>
+
+    <!-- ░░ FOOTER ░░ -->
+    <footer class="site-footer">
+      <div class="site-footer__clouds" aria-hidden="true">
+        <svg viewBox="0 0 220 90" class="footer-cloud"><use href="#cloud-shape"></use></svg>
+      </div>
+      <div class="wrap site-footer__inner">
+        <span class="footer-sticker"><img data-logo src="assets/logo-bbt-small.jpg" alt="BulSU Bound-Tails logo"></span>
+        <div class="site-footer__text">
+          <strong data-raffle-event>Sweet Treats, Saving Paws</strong>
+          <span><span data-raffle-tagline>A Cake Raffle for a Cause</span> &middot; <span data-raffle-org>BulSU Bound-Tails</span> &middot; <time data-raffle-period>November 23–26, 2026</time></span>
+          <span class="site-footer__small">Made with love (and a little frosting) for our furry friends.</span>
+        </div>
+        <a class="site-footer__top" href="#top">Back to top ↑</a>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ░░ CONFIRM MODAL ░░ -->
+  <div class="modal" id="confirmModal" hidden>
+    <div class="modal__scrim" data-close></div>
+    <div class="modal__card" role="dialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmBody">
+      <span class="modal__seal" aria-hidden="true">
+        <svg viewBox="0 0 24 24" class="icon"><use href="#i-paw"></use></svg>
+      </span>
+      <button type="button" class="modal__close" data-close aria-label="Close">
+        <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
+      </button>
+      <h2 id="confirmTitle">Replace this batch?</h2>
+      <p id="confirmBody"></p>
+      <div class="modal__actions">
+        <button type="button" class="btn btn--ghost" data-close>Keep current</button>
+        <button type="button" class="btn btn--primary" id="confirmOk">Generate new batch</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ░░ BUSY OVERLAY ░░ -->
+  <div class="busy" id="busy" hidden>
+    <div class="busy__card" role="status" aria-live="polite">
+      <div class="busy__oven" aria-hidden="true">
+        <span class="busy__paw busy__paw--1"><svg viewBox="0 0 24 24"><use href="#i-paw"></use></svg></span>
+        <span class="busy__paw busy__paw--2"><svg viewBox="0 0 24 24"><use href="#i-paw"></use></svg></span>
+        <span class="busy__paw busy__paw--3"><svg viewBox="0 0 24 24"><use href="#i-paw"></use></svg></span>
+      </div>
+      <p class="busy__title" id="busyTitle">Baking your PDF…</p>
+      <p class="busy__note" id="busyNote">Warming up the oven.</p>
+      <div class="busy__bar"><span id="busyBar"></span></div>
+    </div>
+  </div>
+
+  <!-- ░░ TOASTS ░░ -->
+  <div class="toast-stack" id="toastStack" aria-live="polite" aria-atomic="false"></div>
+
+  <!-- ░░ PRINT-ONLY TICKETS ░░ -->
+  <div class="print-root" id="printRoot" aria-hidden="true"></div>
+
+  <script src="vendor/jspdf.umd.min.js" defer></script>
+  <script src="vendor/html-to-image.js" defer></script>
+  <script src="vendor/html2canvas.min.js" defer></script>
+  <script src="js/assets.js" defer></script>
+  <script src="js/config.js" defer></script>
+  <script src="js/tickets.js" defer></script>
+  <script src="js/pdf.js" defer></script>
+  <script src="js/app.js" defer></script>
+</body>
+</html>
