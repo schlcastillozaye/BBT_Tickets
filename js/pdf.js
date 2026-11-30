@@ -39,7 +39,7 @@
   var SUPPORTED_PER_PAGE = [3, 4, 6, 8, 10];
 
   var NUMBER_PX = { 1: 76, 2: 76, 3: 76, 4: 68, 5: 56, 6: 48 };
-  var STUB_NUMBER_PX = { 1: 32, 2: 32, 3: 32, 4: 28, 5: 23, 6: 18 };
+  var STUB_NUMBER_PX = { 1: 38, 2: 38, 3: 38, 4: 33, 5: 27, 6: 21 };
 
   /* These grids fill the page most evenly while keeping tickets readable. */
   var PREFERRED_COLUMNS = { 3: 1, 4: 1, 6: 1, 8: 2, 10: 2 };
