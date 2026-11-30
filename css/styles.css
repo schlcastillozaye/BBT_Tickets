@@ -359,7 +359,8 @@ body.no-scroll {
   font-size: 19.5px;
   line-height: 1.15;
   color: var(--blue-800);
-  white-space: nowrap;
+  white-space: normal;
+  text-wrap: balance;
 }
 
 .date-card__note {
@@ -712,6 +713,13 @@ body.no-scroll {
 .page-chip input:focus-visible + span {
   outline: 3px solid rgba(121, 184, 222, 0.5);
   outline-offset: 2px;
+}
+
+.page-chip--label span {
+  min-width: 78px;
+  padding: 0 18px;
+  font-size: 15px;
+  letter-spacing: 0.2px;
 }
 
 /* Optional custom tickets-per-page field */
@@ -2383,8 +2391,8 @@ body.no-scroll {
 
   .print-page {
     position: relative;
-    width: 210mm;
-    height: 297mm;
+    width: var(--print-page-w, 210mm);
+    height: var(--print-page-h, 297mm);
     padding: var(--print-top, 20.5mm) 0 0;
     display: grid;
     grid-template-columns: repeat(var(--print-cols, 1), max-content);

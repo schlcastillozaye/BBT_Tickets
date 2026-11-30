@@ -11,7 +11,7 @@
   var ORG = CFG.org || 'BulSU Bound-Tails';
   var EVENT = CFG.event || 'Sweet Treats, Saving Paws';
   var TAGLINE = CFG.tagline || 'A Cake Raffle for a Cause';
-  var PERIOD = CFG.period || 'November 23–26, 2026';
+  var PERIOD = CFG.period || 'December 1–\u20604 & 7–\u206010, 2026';
 
   /* "Sweet Treats, Saving Paws" prints on two lines, like the poster. */
   function eventTitleHtml() {
@@ -123,7 +123,7 @@
                   '<span class="ticket__field-line" aria-hidden="true"></span>' +
                 '</div>' +
                 '<div class="ticket__field ticket__field--address">' +
-                  '<span class="ticket__field-label">Address</span>' +
+                  '<span class="ticket__field-label">Facebook Name</span>' +
                   '<span class="ticket__field-lines" aria-hidden="true">' +
                     '<span></span><span></span>' +
                   '</span>' +

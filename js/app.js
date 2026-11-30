@@ -10,9 +10,10 @@
   var ORG = CFG.org || 'BulSU Bound-Tails';
   var EVENT = CFG.event || 'Sweet Treats, Saving Paws';
   var TAGLINE = CFG.tagline || 'A Cake Raffle for a Cause';
-  var PERIOD = CFG.period || 'November 23–26, 2026';
+  var PERIOD = CFG.period || 'December 1–\u20604 & 7–\u206010, 2026';
   var PREVIEW_PER_PAGE = 12;
   var CUSTOM_PER_PAGE_MAX = 24;
+  var DEFAULT_PAPER = 'a4';
   var lastPreset = 3;
 
   var state = {
@@ -31,6 +32,7 @@
   var startEl = $('start');
   var formEl = $('genForm');
   var perPageInputs = formEl.querySelectorAll('input[name="perPage"]');
+  var paperInputs = formEl.querySelectorAll('input[name="paper"]');
   var perPageCustom = $('perPageCustom');
   var pageCustomWrap = perPageCustom ? perPageCustom.closest('.page-custom') : null;
   var perPageTrust = $('perPageTrust');
@@ -48,6 +50,7 @@
   var statTotal = $('statTotal');
   var statRange = $('statRange');
   var statPages = $('statPages');
+  var statPagesLabel = $('statPagesLabel');
   var statPerPage = $('statPerPage');
   var pdfBtn = $('pdfBtn');
   var printBtn = $('printBtn');
@@ -98,12 +101,28 @@
     return isFinite(value) && value > 0 ? value : 3;
   }
 
-  function currentLayout() {
-    return window.RafflePDF.getLayout(selectedPerPage());
+  function selectedPaper() {
+    var checked = formEl.querySelector('input[name="paper"]:checked');
+    var value = checked ? checked.value :
+      (state.batch && state.batch.paper ? state.batch.paper : DEFAULT_PAPER);
+    return window.RafflePDF.getPaper(value).id;
   }
 
-  function perPageLabel(n) {
-    return n + ' ' + plural(n, 'ticket', 'tickets') + ' per A4 page';
+  function paperLabel(id) {
+    return window.RafflePDF.getPaper(id).label;
+  }
+
+  function paperShort(id) {
+    return window.RafflePDF.getPaper(id).short;
+  }
+
+  function currentLayout() {
+    return window.RafflePDF.getLayout(selectedPerPage(), selectedPaper());
+  }
+
+  function perPageLabel(n, paperId) {
+    return n + ' ' + plural(n, 'ticket', 'tickets') + ' per ' +
+      paperLabel(paperId || selectedPaper()) + ' page';
   }
 
   function stripDigits(value) {
@@ -152,6 +171,7 @@
     var digits = Math.max(3, startRaw.length, String(endGuess).length);
     var first = pad(start, digits);
     var perPage = selectedPerPage();
+    var paper = selectedPaper();
 
     var numberEls = ticket.querySelectorAll('.ticket__number, .ticket__stub-number');
     for (var n = 0; n < numberEls.length; n++) {
@@ -165,7 +185,7 @@
       var last = pad(endGuess, digits);
       var pages = pageCountFor(validQty, perPage);
       liveBatch.textContent = formatCount(validQty) + ' tickets · ' + first + ' → ' + last +
-        ' · ' + pages + ' A4 ' + plural(pages, 'page', 'pages') +
+        ' · ' + pages + ' ' + paperShort(paper) + ' ' + plural(pages, 'page', 'pages') +
         ' · ' + perPage + ' per page';
     } else {
       liveBatch.textContent = 'Enter a quantity to preview your batch.';
@@ -268,6 +288,7 @@
     }
 
     var layout = currentLayout();
+    var paper = selectedPaper();
 
     state.batch = {
       tickets: tickets,
@@ -278,6 +299,7 @@
       last: tickets[tickets.length - 1],
       pages: pageCountFor(tickets.length, layout.perPage),
       perPage: layout.perPage,
+      paper: paper,
       layout: layout,
       createdAt: new Date()
     };
@@ -291,7 +313,8 @@
   function batchSummary(batch) {
     return formatCount(batch.count) + ' ' +
       plural(batch.count, 'ticket', 'tickets') + ' · No. ' + batch.first + '–' + batch.last +
-      ' · ' + batch.pages + ' A4 ' + plural(batch.pages, 'page', 'pages') +
+      ' · ' + batch.pages + ' ' + paperShort(batch.paper) + ' ' +
+      plural(batch.pages, 'page', 'pages') +
       ' · ' + batch.perPage + ' per page';
   }
 
@@ -306,6 +329,7 @@
     statTotal.textContent = formatCount(batch.count);
     statRange.textContent = batch.first + '–' + batch.last;
     statPages.textContent = batch.pages;
+    if (statPagesLabel) statPagesLabel.textContent = paperLabel(batch.paper) + ' pages';
     statPerPage.textContent = batch.perPage;
 
     renderPreviewPage(0);
@@ -402,6 +426,18 @@
   }
 
   /* ---------- Page layout ---------- */
+  function updatePrintPageSize(paperId) {
+    var paper = window.RafflePDF.getPaper(paperId);
+    var style = $('printPageSize');
+    if (!style) {
+      style = document.createElement('style');
+      style.id = 'printPageSize';
+      document.head.appendChild(style);
+    }
+    style.textContent = '@media print { @page { size: ' +
+      paper.w + 'mm ' + paper.h + 'mm; margin: 0; } }';
+  }
+
   function syncPerPageLabel() {
     if (perPageTrust) perPageTrust.textContent = perPageLabel(selectedPerPage());
   }
@@ -456,18 +492,42 @@
     handlePerPageChange(true);
   }
 
-  function handlePerPageChange(quiet) {
-    var layout = currentLayout();
+  function handlePaperChange() {
+    var paper = selectedPaper();
+    updatePrintPageSize(paper);
     syncPerPageLabel();
+    if (statPagesLabel) statPagesLabel.textContent = paperLabel(paper) + ' pages';
 
     if (state.batch) {
-      state.batch.perPage = layout.perPage;
+      var layout = currentLayout();
+      state.batch.paper = paper;
       state.batch.layout = layout;
       state.batch.pages = pageCountFor(state.batch.count, layout.perPage);
       printRoot.innerHTML = '';
 
       outputSummary.textContent = batchSummary(state.batch);
       statPages.textContent = state.batch.pages;
+
+      showToast('Paper set to ' + paperLabel(paper) + '.');
+    }
+
+    updateLivePreview();
+  }
+
+  function handlePerPageChange(quiet) {
+    var layout = currentLayout();
+    syncPerPageLabel();
+
+    if (state.batch) {
+      state.batch.perPage = layout.perPage;
+      state.batch.paper = layout.paper;
+      state.batch.layout = layout;
+      state.batch.pages = pageCountFor(state.batch.count, layout.perPage);
+      printRoot.innerHTML = '';
+
+      outputSummary.textContent = batchSummary(state.batch);
+      statPages.textContent = state.batch.pages;
+      if (statPagesLabel) statPagesLabel.textContent = paperLabel(layout.paper) + ' pages';
       statPerPage.textContent = state.batch.perPage;
 
       if (!quiet) showToast('Layout updated — ' + perPageLabel(layout.perPage) + '.');
@@ -506,6 +566,11 @@
     for (var i = 0; i < perPageInputs.length; i++) {
       perPageInputs[i].checked = perPageInputs[i].value === '3';
     }
+    for (var p = 0; p < paperInputs.length; p++) {
+      paperInputs[p].checked = paperInputs[p].value === DEFAULT_PAPER;
+    }
+    updatePrintPageSize(DEFAULT_PAPER);
+    if (statPagesLabel) statPagesLabel.textContent = paperLabel(DEFAULT_PAPER) + ' pages';
     syncPerPageLabel();
 
     updateLivePreview();
@@ -560,8 +625,8 @@
 
       hideBusy();
       showToast('PDF ready! ' + formatCount(batch.count) + ' ' +
-        plural(batch.count, 'ticket', 'tickets') + ' across ' + result.pages + ' A4 ' +
-        plural(result.pages, 'page', 'pages') + '.');
+        plural(batch.count, 'ticket', 'tickets') + ' across ' + result.pages + ' ' +
+        paperShort(batch.paper) + ' ' + plural(result.pages, 'page', 'pages') + '.');
     } catch (error) {
       console.error(error);
       hideBusy();
@@ -576,17 +641,21 @@
     var batch = state.batch;
     if (!batch) return;
 
-    var layout = window.RafflePDF.getLayout(batch.perPage);
+    var layout = window.RafflePDF.getLayout(batch.perPage, batch.paper);
     var perPage = layout.perPage;
     var pages = [];
     for (var i = 0; i < batch.tickets.length; i += perPage) {
       pages.push(batch.tickets.slice(i, i + perPage));
     }
 
+    updatePrintPageSize(batch.paper);
+
     var printTop = layout.top - layout.cutPad;
     var printGap = layout.gap - layout.cutPad * 2;
     var printScale = layout.ticketW * (96 / 25.4) / 900;
-    var pageStyle = '--print-top:' + printTop + 'mm;' +
+    var pageStyle = '--print-page-w:' + layout.pageW + 'mm;' +
+      '--print-page-h:' + layout.pageH + 'mm;' +
+      '--print-top:' + printTop + 'mm;' +
       '--print-gap:' + printGap + 'mm;' +
       '--print-cols:' + layout.cols + ';' +
       '--ticket-w:' + layout.ticketW + 'mm;' +
@@ -615,8 +684,8 @@
 
     var batch = state.batch;
     setWorking(true);
-    showBusy('Preparing the printer…', 'Laying out ' + batch.pages + ' A4 ' +
-      plural(batch.pages, 'page', 'pages') + '.', 15);
+    showBusy('Preparing the printer…', 'Laying out ' + batch.pages + ' ' +
+      paperShort(batch.paper) + ' ' + plural(batch.pages, 'page', 'pages') + '.', 15);
     await nextFrame();
 
     try {
@@ -628,7 +697,7 @@
       await nextFrame();
       await new Promise(function (resolve) { setTimeout(resolve, 150); });
       hideBusy();
-      showToast('Print tip: choose A4 paper and turn on “Background graphics” for full colour.');
+      showToast('Print tip: choose ' + paperLabel(batch.paper) + ' paper and turn on “Background graphics” for full colour.');
       window.print();
     } catch (error) {
       console.error(error);
@@ -683,6 +752,10 @@
       perPageInputs[p].addEventListener('change', function () {
         handlePresetChange(this);
       });
+    }
+
+    for (var q = 0; q < paperInputs.length; q++) {
+      paperInputs[q].addEventListener('change', handlePaperChange);
     }
 
     if (perPageCustom) {
@@ -755,6 +828,9 @@
 
     var initialPreset = formEl.querySelector('input[name="perPage"]:checked');
     lastPreset = initialPreset ? parseInt(initialPreset.value, 10) || 3 : 3;
+
+    updatePrintPageSize(selectedPaper());
+    if (statPagesLabel) statPagesLabel.textContent = paperLabel(selectedPaper()) + ' pages';
 
     document.querySelectorAll('[data-logo]').forEach(function (img) {
       if (window.BBT_LOGO) img.src = window.BBT_LOGO;

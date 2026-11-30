@@ -151,7 +151,7 @@
             <svg class="icon icon--14" aria-hidden="true"><use href="#i-calendar"></use></svg>
             Raffle period
           </span>
-          <span class="date-card__date" data-raffle-period>November 23–26, 2026</span>
+          <span class="date-card__date" data-raffle-period>December 1–&#8288;4 &amp; 7–&#8288;10, 2026</span>
           <span class="date-card__note" data-raffle-tagline>A Cake Raffle for a Cause</span>
         </div>
       </div>
@@ -226,32 +226,51 @@
               </div>
             </div>
 
+            <fieldset class="page-choice paper-choice">
+              <legend>Paper size</legend>
+              <div class="page-choice__options">
+                <label class="page-chip page-chip--label">
+                  <input type="radio" name="paper" value="a4" checked aria-label="A4 paper, 210 by 297 millimetres">
+                  <span>A4</span>
+                </label>
+                <label class="page-chip page-chip--label">
+                  <input type="radio" name="paper" value="short" aria-label="Short bond paper, 8.5 by 11 inches">
+                  <span>Short</span>
+                </label>
+                <label class="page-chip page-chip--label">
+                  <input type="radio" name="paper" value="long" aria-label="Long bond paper, 8.5 by 13 inches">
+                  <span>Long</span>
+                </label>
+              </div>
+              <p class="hint" id="paperHint">A4 210 × 297 mm · Short bond 8.5 × 11 in · Long bond 8.5 × 13 in</p>
+            </fieldset>
+
             <fieldset class="page-choice">
-              <legend>Tickets per A4 page</legend>
+              <legend>Tickets per page</legend>
               <div class="page-choice__options">
                 <label class="page-chip">
-                  <input type="radio" name="perPage" value="3" checked aria-label="3 tickets per A4 page">
+                  <input type="radio" name="perPage" value="3" checked aria-label="3 tickets per page">
                   <span>3</span>
                 </label>
                 <label class="page-chip">
-                  <input type="radio" name="perPage" value="4" aria-label="4 tickets per A4 page">
+                  <input type="radio" name="perPage" value="4" aria-label="4 tickets per page">
                   <span>4</span>
                 </label>
                 <label class="page-chip">
-                  <input type="radio" name="perPage" value="6" aria-label="6 tickets per A4 page">
+                  <input type="radio" name="perPage" value="6" aria-label="6 tickets per page">
                   <span>6</span>
                 </label>
                 <label class="page-chip">
-                  <input type="radio" name="perPage" value="8" aria-label="8 tickets per A4 page">
+                  <input type="radio" name="perPage" value="8" aria-label="8 tickets per page">
                   <span>8</span>
                 </label>
                 <label class="page-chip">
-                  <input type="radio" name="perPage" value="10" aria-label="10 tickets per A4 page">
+                  <input type="radio" name="perPage" value="10" aria-label="10 tickets per page">
                   <span>10</span>
                 </label>
                 <div class="page-custom">
                   <label for="perPageCustom">Custom</label>
-                  <input id="perPageCustom" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="1–24" autocomplete="off" spellcheck="false" aria-label="Custom number of tickets per A4 page, 1 to 24" aria-describedby="perPageHint">
+                  <input id="perPageCustom" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="1–24" autocomplete="off" spellcheck="false" aria-label="Custom number of tickets per page, 1 to 24" aria-describedby="perPageHint">
                   <span>/ page</span>
                 </div>
               </div>
@@ -301,7 +320,7 @@
         </div>
         <div class="how-step">
           <span class="how-step__icon"><svg class="icon" aria-hidden="true"><use href="#i-print"></use></svg></span>
-          <div><strong>Print &amp; sell</strong><span>Every ticket is on the PDF, neatly laid out on A4.</span></div>
+          <div><strong>Print &amp; sell</strong><span>Every ticket is on the PDF, neatly laid out on your chosen paper.</span></div>
         </div>
       </section>
 
@@ -342,7 +361,7 @@
           <div class="stat">
             <span class="stat__icon"><svg class="icon" aria-hidden="true"><use href="#i-pages"></use></svg></span>
             <span class="stat__value" id="statPages">34</span>
-            <span class="stat__label">A4 pages</span>
+            <span class="stat__label" id="statPagesLabel">A4 pages</span>
           </div>
           <div class="stat">
             <span class="stat__icon"><svg class="icon" aria-hidden="true"><use href="#i-grid"></use></svg></span>
@@ -399,7 +418,7 @@
         <span class="footer-sticker"><img data-logo src="assets/logo-bbt-small.jpg" alt="BulSU Bound-Tails logo"></span>
         <div class="site-footer__text">
           <strong data-raffle-event>Sweet Treats, Saving Paws</strong>
-          <span><span data-raffle-tagline>A Cake Raffle for a Cause</span> &middot; <span data-raffle-org>BulSU Bound-Tails</span> &middot; <time data-raffle-period>November 23–26, 2026</time></span>
+          <span><span data-raffle-tagline>A Cake Raffle for a Cause</span> &middot; <span data-raffle-org>BulSU Bound-Tails</span> &middot; <time data-raffle-period>December 1–&#8288;4 &amp; 7–&#8288;10, 2026</time></span>
           <span class="site-footer__small">Made with love (and a little frosting) for our furry friends.</span>
         </div>
         <a class="site-footer__top" href="#top">Back to top ↑</a>

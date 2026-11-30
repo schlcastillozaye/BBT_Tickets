@@ -1,32 +1,41 @@
 /* ==========================================================================
-   pdf.js — A4 PDF export for the raffle tickets
+   pdf.js — PDF export for the raffle tickets
    --------------------------------------------------------------------------
    • One crisp, high-resolution render of the ticket artwork is reused on
      every ticket (keeps the PDF small and fast).
    • Ticket numbers are drawn as vector text with the same rounded typeface,
      so every number is sharp and unique.
-   • Pages are calculated from the real A4 printable area, with dashed cut
-     guides around every ticket.
+   • Pages are calculated from the real printable area of the chosen paper
+     stock, with dashed cut guides around every ticket.
    ========================================================================== */
 (function () {
   'use strict';
 
-  var PAGE_W = 210;
-  var PAGE_H = 297;
   var TICKET_W = 180;
   var TICKET_H = 80;
   var GAP = 6;
   var CUT_PAD = 2;
-  var SIDE_MARGIN = (PAGE_W - TICKET_W) / 2; // 15mm
+
+  /* Supported paper stocks, in millimetres. */
+  var PAPERS = {
+    a4:    { id: 'a4',    label: 'A4',         short: 'A4',         w: 210,   h: 297 },
+    short: { id: 'short', label: 'Short bond', short: 'short bond', w: 215.9, h: 279.4 },
+    long:  { id: 'long',  label: 'Long bond',  short: 'long bond',  w: 215.9, h: 330.2 }
+  };
+  var DEFAULT_PAPER = 'a4';
+  var PAGE_SIDE_MARGIN = 6;
+  var PAGE_MARGIN = 10;
+
+  function paperFor(id) {
+    return PAPERS[id] || PAPERS[DEFAULT_PAPER];
+  }
 
   var CFG = window.RAFFLE_CONFIG || {};
   var ORG = CFG.org || 'BulSU Bound-Tails';
   var EVENT = CFG.event || 'Sweet Treats, Saving Paws';
   var TAGLINE = CFG.tagline || 'A Cake Raffle for a Cause';
-  var PERIOD = CFG.period || 'November 23–26, 2026';
+  var PERIOD = CFG.period || 'December 1–\u20604 & 7–\u206010, 2026';
 
-  var CONTENT_H = 252; // the vertical band used by the original 3-up layout
-  var BASE_TOP = (PAGE_H - CONTENT_H) / 2; // 22.5mm
   var SUPPORTED_PER_PAGE = [3, 4, 6, 8, 10];
 
   var NUMBER_PX = { 1: 76, 2: 76, 3: 76, 4: 68, 5: 56, 6: 48 };
@@ -39,12 +48,14 @@
    * Work out the grid for a requested number of tickets per page.
    * Preferred grids keep preset sheets balanced; custom counts may leave a
    * partially filled final row. The ticket keeps its 900:400 aspect ratio and
-   * is sized to fit inside the A4 content area.
+   * is sized to fit inside the chosen paper's printable area.
    */
-  function layoutFor(perPage) {
+  function layoutFor(perPage, paperId) {
     perPage = parseInt(perPage, 10);
     if (!isFinite(perPage) || perPage < 1) perPage = 3;
 
+    var paper = paperFor(paperId);
+    var contentH = paper.h - PAGE_MARGIN * 2;
     var preferredCols = PREFERRED_COLUMNS[perPage] || 0;
     var best = null;
 
@@ -52,8 +63,9 @@
       if (preferredCols && cols !== preferredCols) continue;
 
       var rows = Math.ceil(perPage / cols);
-      var widthLimit = (TICKET_W - (cols - 1) * GAP) / cols;
-      var heightLimit = (CONTENT_H - (rows - 1) * GAP) / rows;
+      var widthLimit = Math.min(TICKET_W,
+        (paper.w - PAGE_SIDE_MARGIN * 2 - (cols - 1) * GAP) / cols);
+      var heightLimit = (contentH - (rows - 1) * GAP) / rows;
       var ticketW = Math.min(widthLimit, heightLimit * (TICKET_W / TICKET_H));
 
       if (ticketW <= 0) continue;
@@ -65,14 +77,17 @@
 
         best = {
           perPage: perPage,
+          paper: paper.id,
+          pageW: paper.w,
+          pageH: paper.h,
           cols: cols,
           rows: rows,
           ticketW: ticketW,
           ticketH: ticketH,
           gap: GAP,
           cutPad: CUT_PAD,
-          left: (PAGE_W - gridW) / 2,
-          top: BASE_TOP + (CONTENT_H - gridH) / 2
+          left: (paper.w - gridW) / 2,
+          top: PAGE_MARGIN + (contentH - gridH) / 2
         };
       }
     }
@@ -216,7 +231,9 @@
   async function exportBatch(batch, hooks) {
     hooks = hooks || {};
     var total = batch.tickets.length;
-    var layout = layoutFor(batch.perPage);
+    var layout = layoutFor(batch.perPage, batch.paper);
+    var paper = paperFor(batch.paper);
+    var sideMargin = PAGE_SIDE_MARGIN;
     var totalPages = Math.ceil(total / layout.perPage);
 
     if (hooks.onProgress) hooks.onProgress(0.04, 'Measuring the ticket…');
@@ -231,7 +248,7 @@
     var doc = new jsPDF({
       orientation: 'portrait',
       unit: 'mm',
-      format: 'a4',
+      format: [paper.w, paper.h],
       compress: true
     });
 
@@ -261,20 +278,20 @@
       doc.setFont('helvetica', 'normal');
       doc.setFontSize(8);
       doc.setTextColor(132, 160, 178);
-      doc.text(EVENT + '  •  ' + ORG, SIDE_MARGIN, 12);
-      doc.text('Raffle period: ' + PERIOD, PAGE_W - SIDE_MARGIN, 12, { align: 'right' });
+      doc.text(EVENT + '  •  ' + ORG, sideMargin, 6);
+      doc.text('Raffle period: ' + PERIOD, paper.w - sideMargin, 6, { align: 'right' });
 
       doc.setDrawColor(216, 233, 245);
       doc.setLineWidth(0.25);
       doc.setLineDashPattern([0.8, 1.2], 0);
-      doc.line(SIDE_MARGIN, 16, PAGE_W - SIDE_MARGIN, 16);
+      doc.line(sideMargin, 10, paper.w - sideMargin, 10);
       doc.setLineDashPattern([], 0);
 
       doc.setFontSize(7.5);
       doc.setTextColor(150, 174, 190);
       doc.text('Page ' + pageNumber + ' of ' + totalPages +
         '   •   Batch ' + batch.first + '–' + batch.last +
-        '   •   ' + total + ' tickets', PAGE_W / 2, 290, { align: 'center' });
+        '   •   ' + total + ' tickets', paper.w / 2, paper.h - 5, { align: 'center' });
     }
 
     drawPageChrome(1);
@@ -346,8 +363,11 @@
   }
 
   window.RafflePDF = {
-    PAGE_W: PAGE_W,
-    PAGE_H: PAGE_H,
+    PAPERS: PAPERS,
+    DEFAULT_PAPER: DEFAULT_PAPER,
+    getPaper: paperFor,
+    PAGE_W: PAPERS.a4.w,
+    PAGE_H: PAPERS.a4.h,
     TICKET_W: TICKET_W,
     TICKET_H: TICKET_H,
     ROWS: DEFAULT_LAYOUT.rows,
